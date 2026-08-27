@@ -103,3 +103,53 @@ def test_answer_reports_when_no_context_is_found(monkeypatch):
     assert response.status_code == 200
     assert response.json()["citations"] == []
     assert "could not find" in response.json()["answer"]
+
+
+def test_upload_document_saves_file_and_indexes_chunks(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATA_RAW_DIR", str(tmp_path))
+    monkeypatch.setattr(
+        "app.api.store_document",
+        lambda path, session: SimpleNamespace(
+            document_id=path.stem,
+            document_name=path.name,
+            chunks_stored=2,
+        ),
+    )
+
+    response = client.post(
+        "/documents",
+        files={"file": ("policy.txt", b"Annual leave policy.", "text/plain")},
+    )
+
+    assert response.status_code == 201
+    assert response.json() == {
+        "document_id": "policy",
+        "document_name": "policy.txt",
+        "chunks_stored": 2,
+    }
+    assert (tmp_path / "policy.txt").read_bytes() == b"Annual leave policy."
+
+
+def test_upload_document_rejects_unsupported_type(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATA_RAW_DIR", str(tmp_path))
+
+    response = client.post(
+        "/documents",
+        files={"file": ("notes.csv", b"not supported", "text/csv")},
+    )
+
+    assert response.status_code == 415
+    assert not (tmp_path / "notes.csv").exists()
+
+
+def test_upload_document_rejects_duplicate_filename(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATA_RAW_DIR", str(tmp_path))
+    (tmp_path / "policy.txt").write_bytes(b"existing")
+
+    response = client.post(
+        "/documents",
+        files={"file": ("policy.txt", b"replacement", "text/plain")},
+    )
+
+    assert response.status_code == 409
+    assert (tmp_path / "policy.txt").read_bytes() == b"existing"

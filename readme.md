@@ -104,8 +104,9 @@ Start the retrieval API with:
 uvicorn app.api:app --reload
 ```
 
-The API exposes `GET /health`, `POST /search`, and `POST /answer`. The answer
-endpoint returns extractive responses with citations from retrieved chunks.
+The API exposes `GET /health`, `POST /documents`, `POST /search`, and
+`POST /answer`. Uploads are limited to PDF, DOCX, and plain-text files. The
+answer endpoint returns extractive responses with citations from retrieved chunks.
 PostgreSQL with the pgvector extension must be running for document storage and
 search.
 
