@@ -104,12 +104,13 @@ Start the retrieval API with:
 uvicorn app.api:app --reload
 ```
 
-The API exposes `GET /health` and `POST /search`. PostgreSQL with the pgvector
-extension must be running for document storage and search.
+The API exposes `GET /health`, `POST /search`, and `POST /answer`. The answer
+endpoint returns extractive responses with citations from retrieved chunks.
+PostgreSQL with the pgvector extension must be running for document storage and
+search.
 
 ## Implementation Order
 
 1. Extract and chunk PDF and DOCX documents.
 2. Add embeddings and PostgreSQL/pgvector storage.
-3. Implement grounded answer generation with citations.
-4. Add tools, authorization, confirmation, memory, evaluation, and deployment.
+3. Add tools, authorization, confirmation, memory, evaluation, and deployment.

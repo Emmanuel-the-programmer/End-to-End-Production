@@ -6,6 +6,7 @@ from fastapi import Depends, FastAPI
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.answers import build_grounded_answer
 from app.database import get_db_session
 from app.storage import search_similar_chunks
 
@@ -29,6 +30,19 @@ class SearchResult(BaseModel):
 class SearchResponse(BaseModel):
     query: str
     results: list[SearchResult]
+
+
+class CitationResponse(BaseModel):
+    citation_id: str
+    chunk_id: str
+    document_name: str
+    page_number: int | None = None
+
+
+class AnswerResponse(BaseModel):
+    query: str
+    answer: str
+    citations: list[CitationResponse]
 
 
 def get_session() -> Generator[Session, None, None]:
@@ -68,5 +82,29 @@ def search(request: SearchRequest, session: Session = Depends(get_session)) -> S
                 page_number=record.page_number,
             )
             for record in records
+        ],
+    )
+
+
+@app.post("/answer", response_model=AnswerResponse)
+def answer(request: SearchRequest, session: Session = Depends(get_session)) -> AnswerResponse:
+    records = search_similar_chunks(
+        request.query,
+        session,
+        limit=request.limit,
+        model_name=request.model_name,
+    )
+    grounded_answer = build_grounded_answer(request.query, records)
+    return AnswerResponse(
+        query=request.query,
+        answer=grounded_answer.answer,
+        citations=[
+            CitationResponse(
+                citation_id=citation.citation_id,
+                chunk_id=citation.chunk_id,
+                document_name=citation.document_name,
+                page_number=citation.page_number,
+            )
+            for citation in grounded_answer.citations
         ],
     )
