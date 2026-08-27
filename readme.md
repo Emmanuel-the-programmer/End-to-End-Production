@@ -104,6 +104,15 @@ Start the retrieval API with:
 uvicorn app.api:app --reload
 ```
 
+To bulk-ingest files already in `data/raw`, run:
+
+```powershell
+ingest-documents
+```
+
+Use `ingest-documents --raw-directory path\to\documents` to select another
+directory.
+
 The API exposes `GET /health`, `POST /documents`, `POST /search`, and
 `POST /answer`. Uploads are limited to PDF, DOCX, and plain-text files. The
 answer endpoint returns extractive responses with citations from retrieved chunks.

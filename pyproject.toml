@@ -22,7 +22,10 @@ dependencies = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["app*"]
+include = ["app*", "scripts*"]
+
+[project.scripts]
+ingest-documents = "scripts.ingest_documents:main"
 
 [project.optional-dependencies]
 documents = [
